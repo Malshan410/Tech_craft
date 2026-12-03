@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Techcraft.lk — Laser, CNC & 3D Print Manager</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Sinhala -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Sinhala', 'sans-serif'],
+          },
+          colors: {
+            bgBase: '#0b0e14',
+            bgCard: '#131722',
+            bgCardHover: '#191f2e',
+            borderSubtle: '#22283a',
+            accentBlue: '#4f46e5',
+            accentPurple: '#8b5cf6',
+            accentGreen: '#10b981',
+            accentAmber: '#f59e0b',
+            accentRose: '#f43f5e',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      color: #f1f5f9;
+      font-family: 'Inter', 'Noto Sans Sinhala', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #22283a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, #131722 0%, #10141e 100%);
+      border: 1px solid #22283a;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-bgBase text-slate-100 pb-20 md:pb-0">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Desktop Left Sidebar -->
+  <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-bgCard border-r border-borderSubtle z-30">
+    <!-- Brand Header -->
+    <div class="p-5 border-b border-borderSubtle flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="sidebarShopName" class="font-bold text-base tracking-tight text-white">JobFlow Studio</h1>
+          <p class="text-[11px] text-slate-400">Laser • CNC • 3D Print</p>
+        </div>
+      </div>
+      <button onclick="openSettingsModal()" title="Shop Settings" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </button>
+    </div>
+
+    <!-- Primary CTA Button -->
+    <div class="p-4">
+      <button onclick="openJobModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <span>New Job / අලුත් වැඩක්</span>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 px-3 space-y-1.5 overflow-y-auto">
+      <div class="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Overview</div>
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-indigo-600/15 text-indigo-400 border border-indigo-500/20 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <div class="text-left">
+          <div>Dashboard & Reports</div>
+          <div class="text-[10px] opacity-70">මාසික වාර්තාව</div>
+        </div>
+      </button>
+
+      <button onclick="switchTab('jobs')" id="nav-jobs" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+        <div class="text-left flex-1 flex items-center justify-between">
+          <div>
+            <div>All Jobs</div>
+            <div class="text-[10px] opacity-70">සියලුම වැඩ</div>
+          </div>
+          <span id="sidebarJobCount" class="px-2 py-0.5 text-xs rounded-full bg-slate-800 text-slate-300">0</span>
+        </div>
+      </button>
+
+      <button onclick="switchTab('profit')" id="nav-profit" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <div class="text-left">
+          <div>Profit Analysis</div>
+          <div class="text-[10px] opacity-70">ලාභ විශ්ලේෂණය</div>
+        </div>
+      </button>
+
+      <div class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Data & Backup</div>
+      <button onclick="switchTab('backup')" id="nav-backup" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <div class="text-left">
+          <div>Backup & Export</div>
+          <div class="text-[10px] opacity-70">දත්ත සුරැකීම</div>
+        </div>
+      </button>
+    </nav>
+
+    <!-- Bottom Quick Info -->
+    <div class="p-4 border-t border-borderSubtle text-xs text-slate-400">
+      <div class="flex items-center justify-between mb-1">
+        <span>Auto-Saved Locally</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      </div>
+      <p class="text-[11px] text-slate-500">Offline ready • Export JSON regularly</p>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Header -->
+  <header class="md:hidden sticky top-0 z-30 bg-bgCard/90 backdrop-blur-md border-b border-borderSubtle px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+      </div>
+      <div>
+        <h1 id="mobileShopName" class="font-bold text-sm text-white leading-tight">JobFlow Studio</h1>
+        <p class="text-[10px] text-slate-400">Laser • CNC • 3D Print</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </button>
+      <button onclick="openJobModal()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1 shadow-md shadow-indigo-600/30">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <span>New Job</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 md:pl-64 min-w-0">
+    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+      <!-- ================= VIEW 1: DASHBOARD & MONTHLY REPORT ================= -->
+      <section id="view-dashboard" class="space-y-6">
+        <!-- Header & Month Filter -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Management Dashboard</h2>
+            <p class="text-xs sm:text-sm text-slate-400">ආදායම, ලැබීමට ඇති මුදල් සහ ලාභය පිළිබඳ සාරාංශය</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 bg-bgCard border border-borderSubtle rounded-xl px-3 py-2">
+              <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <select id="monthFilter" onchange="renderAll()" class="bg-transparent text-sm text-white font-medium focus:outline-none cursor-pointer">
+                <option value="ALL" class="bg-bgCard">All Time (සියලුම කාලය)</option>
+              </select>
+            </div>
+            <button onclick="openJobModal()" class="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition">
+              <span>+ New Job</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Monthly Revenue Target / Collection Progress Card (Inspired by top card in reference UI) -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                <h3 class="text-sm font-semibold text-slate-200">Revenue Target & Collection Progress (මාසික ඉලක්කය)</h3>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Total billed revenue vs. monthly target (<span id="targetDisplayLabel">Rs. 250,000</span>)</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <div id="kpiTargetRevenue" class="text-2xl sm:text-3xl font-extrabold text-white">Rs. 0</div>
+              <div id="kpiTargetPercent" class="text-xs font-semibold text-amber-400">0% of Target</div>
+            </div>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-3 bg-slate-800/90 rounded-full overflow-hidden p-0.5">
+            <div id="targetProgressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-slate-400">
+            <span>Collected Cash (ලැබුණු මුදල): <strong id="barCollectedText" class="text-emerald-400">Rs. 0</strong></span>
+            <span>Pending Balance (තව ලැබිය යුතු): <strong id="barBalanceText" class="text-amber-400">Rs. 0</strong></span>
+          </div>
+        </div>
+
+        <!-- 4 Main KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI 1: Total Revenue -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-500/40 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <p class="text-xs font-medium text-slate-400">Total Revenue</p>
+                <p class="text-[11px] text-slate-500">සම්පූර්ණ ආදායම</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center text-indigo-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+            <div>
+              <div id="kpiTotalRevenue" class="text-2xl font-bold text-white">Rs. 0</div>
+              <p id="kpiJobsCount" class="text-xs text-slate-400 mt-1">0 Total Jobs</p>
+            </div>
+          </div>
+
+          <!-- KPI 2: Advance / Received Payment -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-emerald-500/40 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <p class="text-xs font-medium text-slate-400">Received / Advance</p>
+                <p class="text-[11px] text-slate-500">ලැබුණු මුදල</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+            <div>
+              <div id="kpiReceivedAmount" class="text-2xl font-bold text-emerald-400">Rs. 0</div>
+              <p id="kpiCollectionRate" class="text-xs text-slate-400 mt-1">0% Collected</p>
+            </div>
+          </div>
+
+          <!-- KPI 3: Balance Due (Receivables) -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-amber-500/40 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <p class="text-xs font-medium text-slate-400">Balance Due</p>
+                <p class="text-[11px] text-slate-500">තව ලැබිය යුතු මුදල</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+            <div>
+              <div id="kpiBalanceDue" class="text-2xl font-bold text-amber-400">Rs. 0</div>
+              <p id="kpiUnpaidJobsCount" class="text-xs text-slate-400 mt-1">0 Jobs with balance</p>
+            </div>
+          </div>
+
+          <!-- KPI 4: Net Profit -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-purple-500/40 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <p class="text-xs font-medium text-slate-400">Net Profit</p>
+                <p class="text-[11px] text-slate-500">ශුද්ධ ලාභය</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              </div>
+            </div>
+            <div>
+              <div id="kpiNetProfit" class="text-2xl font-bold text-purple-400">Rs. 0</div>
+              <p id="kpiProfitMargin" class="text-xs text-slate-400 mt-1">0% Profit Margin</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Grid: Service Breakdown & Due Date Alerts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Service Category Performance (Laser / CNC / 3D Printing) -->
+          <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-white">Service Breakdown (අංශ අනුව ආදායම සහ ලාභය)</h3>
+                <p class="text-xs text-slate-400">Laser Cutting, CNC Routing & 3D Printing performance</p>
+              </div>
+            </div>
+            <div id="categoryBreakdownContainer" class="space-y-4">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Status Summary Strip -->
+            <div class="mt-6 pt-5 border-t border-borderSubtle">
+              <p class="text-xs font-semibold text-slate-400 mb-3">Job Status Overview (වැඩවල තත්ත්වය)</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="statusSummaryStrip">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Due Dates & Pending Balances -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-white">Due Dates & Balances</h3>
+                <p class="text-xs text-slate-400">ළඟදීම භාරදීමට / මුදල් ලැබීමට ඇති වැඩ</p>
+              </div>
+              <button onclick="switchTab('jobs')" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">View All →</button>
+            </div>
+            <div id="dueAlertsList" class="space-y-3 flex-1 overflow-y-auto max-h-80 pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: ALL JOBS MANAGEMENT ================= -->
+      <section id="view-jobs" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Jobs & Customer Orders</h2>
+            <p class="text-xs sm:text-sm text-slate-400">සියලුම පාරිභෝගික ඇණවුම් කළමනාකරණය කරන්න</p>
+          </div>
+          <button onclick="openJobModal()" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>Add New Job / අලුත් වැඩක්</span>
+          </button>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="searchInput" oninput="renderJobsList()" placeholder="Search customer name, phone, or job details..." class="w-full pl-10 pr-4 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+          </div>
+          <div class="grid grid-cols-2 sm:flex gap-3">
+            <select id="filterCategory" onchange="renderJobsList()" class="px-3 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="ALL">All Types (සියල්ල)</option>
+              <option value="Laser">Laser</option>
+              <option value="CNC">CNC</option>
+              <option value="3D Printing">3D Printing</option>
+            </select>
+            <select id="filterStatus" onchange="renderJobsList()" class="px-3 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Working">Working</option>
+              <option value="Completed">Completed</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+            <select id="filterPayment" onchange="renderJobsList()" class="col-span-2 sm:col-span-1 px-3 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="ALL">All Payments</option>
+              <option value="UNPAID">Balance Due (ලැබිය යුතු)</option>
+              <option value="PAID">Fully Paid (ගෙවා අවසන්)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Jobs List Container (Responsive Cards + Desktop Table) -->
+        <div id="jobsListContainer" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: PROFIT ANALYSIS ================= -->
+      <section id="view-profit" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Profit Analysis (ලාභ විශ්ලේෂණය)</h2>
+            <p class="text-xs sm:text-sm text-slate-400">එක් එක් Job එකේ වියදම සහ ශුද්ධ ලාභය පරීක්ෂා කරන්න</p>
+          </div>
+          <div class="flex items-center gap-2 bg-bgCard border border-borderSubtle rounded-xl px-3 py-2 self-start">
+            <span class="text-xs text-slate-400">Period:</span>
+            <select id="profitMonthFilter" onchange="syncMonthFilters(this.value)" class="bg-transparent text-sm text-white font-medium focus:outline-none cursor-pointer">
+              <option value="ALL" class="bg-bgCard">All Time</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Profit Summary Banner -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-5">
+            <p class="text-xs text-slate-400">Total Billed (මුළු විකුණුම්)</p>
+            <p id="profTotalSales" class="text-2xl font-bold text-white mt-1">Rs. 0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <p class="text-xs text-slate-400">Total Material/Production Cost (මුළු වියදම)</p>
+            <p id="profTotalCost" class="text-2xl font-bold text-rose-400 mt-1">Rs. 0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5 border-purple-500/30">
+            <p class="text-xs text-slate-400">Total Net Profit (මුළු ශුද්ධ ලාභය)</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <p id="profTotalProfit" class="text-2xl font-bold text-emerald-400">Rs. 0</p>
+              <span id="profAvgMargin" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-Job Profit Table -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-borderSubtle flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold text-white">Per-Job Profit Breakdown (එක් එක් Job එකේ ලාභය)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-slate-400 bg-slate-900/50">
+                  <th class="py-3.5 px-4">Job & Customer</th>
+                  <th class="py-3.5 px-4">Type</th>
+                  <th class="py-3.5 px-4 text-right">Total Price</th>
+                  <th class="py-3.5 px-4 text-right">Cost (වියදම)</th>
+                  <th class="py-3.5 px-4 text-right">Net Profit (ලාභය)</th>
+                  <th class="py-3.5 px-4 text-right">Margin</th>
+                </tr>
+              </thead>
+              <tbody id="profitTableBody" class="divide-y divide-borderSubtle text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 4: BACKUP & EXPORT ================= -->
+      <section id="view-backup" class="hidden space-y-6">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Data Backup & Transfer (දත්ත සුරැකීම)</h2>
+          <p class="text-xs sm:text-sm text-slate-400">ඔබගේ දත්ත ආරක්ෂිතව Backup කරගන්න හෝ Phone සහ Laptop අතර මාරු කරගන්න</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Export Card -->
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">Export Backup File</h3>
+              <p class="text-xs text-slate-400 mt-1">සියලුම Jobs සහ වාර්තා File එකක් ලෙස Download කරගන්න (WhatsApp හෝ Google Drive හරහා Phone/Laptop අතර යවන්න පුළුවන්).</p>
+            </div>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">
+                Download Backup (.JSON)
+              </button>
+              <button onclick="exportCSV()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold border border-borderSubtle transition">
+                Export Excel / CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Import Card -->
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">Restore from Backup</h3>
+              <p class="text-xs text-slate-400 mt-1">කලින් Download කරගත් `.json` Backup file එකක් තෝරා දත්ත නැවත ඇතුළත් කරන්න.</p>
+            </div>
+            <div class="pt-2">
+              <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer transition">
+                <span>Select .JSON File</span>
+                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sample / Reset Tools -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-rose-500/20">
+          <div>
+            <h3 class="text-base font-bold text-white">Sample Data & Reset</h3>
+            <p class="text-xs text-slate-400 mt-0.5">පරීක්ෂා කිරීමට උදාහරණ දත්ත (Sample Jobs) දමන්න හෝ සියලු දත්ත මකා අලුතින් පටන් ගන්න.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="loadSampleData()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-borderSubtle">
+              Load Sample Jobs
+            </button>
+            <button onclick="openConfirmModal('Clear All Data?', 'සියලුම Jobs දත්ත මැකී යනු ඇත. ඉදිරියට යන්නද?', clearAllData)" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold">
+              Clear All Jobs
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-bgCard/95 backdrop-blur-md border-t border-borderSubtle grid grid-cols-4 py-1.5 px-1">
+    <button onclick="switchTab('dashboard')" id="mnav-dashboard" class="mnav-btn flex flex-col items-center justify-center py-1 text-indigo-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+      <span class="text-[10px] font-medium mt-0.5">Dashboard</span>
+    </button>
+    <button onclick="switchTab('jobs')" id="mnav-jobs" class="mnav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      <span class="text-[10px] font-medium mt-0.5">Jobs</span>
+    </button>
+    <button onclick="switchTab('profit')" id="mnav-profit" class="mnav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+      <span class="text-[10px] font-medium mt-0.5">Profit</span>
+    </button>
+    <button onclick="switchTab('backup')" id="mnav-backup" class="mnav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+      <span class="text-[10px] font-medium mt-0.5">Backup</span>
+    </button>
+  </nav>
+
+  <!-- ================= MODAL: ADD / EDIT JOB ================= -->
+  <div id="jobModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-bgCard border border-borderSubtle rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between bg-slate-900/60">
+        <div>
+          <h3 id="jobModalTitle" class="text-lg font-bold text-white">New Job Entry (අලුත් වැඩක්)</h3>
+          <p class="text-xs text-slate-400">පාරිභෝගික විස්තර සහ මුදල් ගණනය කිරීම් ඇතුළත් කරන්න</p>
+        </div>
+        <button onclick="closeJobModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="jobForm" onsubmit="saveJob(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="editJobId">
+
+        <!-- Customer Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Customer Name (නම) *</label>
+            <input type="text" id="inpCustomerName" required placeholder="e.g. Kasun Perera" class="w-full px-3.5 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Phone Number (දුරකථන අංකය) *</label>
+            <input type="tel" id="inpCustomerPhone" required placeholder="e.g. 0771234567" class="w-full px-3.5 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <!-- Job Type & Status -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Job Category (වැඩ වර්ගය) *</label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="jobCategory" value="Laser" class="peer sr-only" checked>
+                <div class="py-2.5 px-2 text-center rounded-xl border border-borderSubtle bg-bgBase text-xs font-semibold text-slate-400 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 peer-checked:text-indigo-300 transition">
+                  Laser
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="jobCategory" value="CNC" class="peer sr-only">
+                <div class="py-2.5 px-2 text-center rounded-xl border border-borderSubtle bg-bgBase text-xs font-semibold text-slate-400 peer-checked:border-purple-500 peer-checked:bg-purple-500/15 peer-checked:text-purple-300 transition">
+                  CNC
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="jobCategory" value="3D Printing" class="peer sr-only">
+                <div class="py-2.5 px-2 text-center rounded-xl border border-borderSubtle bg-bgBase text-xs font-semibold text-slate-400 peer-checked:border-cyan-500 peer-checked:bg-cyan-500/15 peer-checked:text-cyan-300 transition">
+                  3D Print
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Job Status (තත්ත්වය)</label>
+            <select id="inpJobStatus" class="w-full px-3.5 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="Pending">Pending (බලාපොරොත්තුවෙන්)</option>
+              <option value="Working">Working (වැඩ කරමින් පවතී)</option>
+              <option value="Completed">Completed (වැඩ අවසන්)</option>
+              <option value="Delivered">Delivered (භාර දී ඇත)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Job Description & Due Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Job Details (වැඩේ විස්තරය) *</label>
+            <input type="text" id="inpJobDesc" required placeholder="e.g. 5mm Acrylic LED Name Board / PETG Gear" class="w-full px-3.5 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Due Date (ලැබිය යුතු දිනය) *</label>
+            <input type="date" id="inpDueDate" required class="w-full px-3.5 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <!-- Financials Section -->
+        <div class="p-4 rounded-2xl bg-bgBase border border-borderSubtle space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Financials & Profit (මුදල් සහ ලාභ ගණනය)</span>
+            <span class="text-[11px] text-slate-500">Auto-calculated</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Total Price (සම්පූර්ණ මුදල) *</label>
+              <input type="number" id="inpTotalPrice" required min="0" step="any" oninput="recalcModalPreview()" placeholder="0" class="w-full px-3 py-2 bg-bgCard border border-borderSubtle rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Advance Paid (ලැබුණු මුදල)</label>
+              <input type="number" id="inpAdvancePaid" min="0" step="any" oninput="recalcModalPreview()" placeholder="0" class="w-full px-3 py-2 bg-bgCard border border-borderSubtle rounded-xl text-sm font-semibold text-emerald-400 focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Material/Job Cost (වියදම)</label>
+              <input type="number" id="inpJobCost" min="0" step="any" oninput="recalcModalPreview()" placeholder="0" class="w-full px-3 py-2 bg-bgCard border border-borderSubtle rounded-xl text-sm font-semibold text-rose-400 focus:outline-none focus:border-rose-500">
+            </div>
+          </div>
+
+          <!-- Live Calculated Outputs -->
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-borderSubtle">
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+              <div class="text-[11px] text-amber-300/80">Balance Payment (තව ලැබිය යුතු)</div>
+              <div id="previewBalance" class="text-lg font-bold text-amber-400">Rs. 0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20">
+              <div class="text-[11px] text-purple-300/80">Estimated Profit (ශුද්ධ ලාභය)</div>
+              <div id="previewProfit" class="text-lg font-bold text-purple-400">Rs. 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeJobModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25">
+            Save Job (සුරකින්න)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SHOP SETTINGS ================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-bgCard border border-borderSubtle rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Shop Settings (ආයතනයේ විස්තර)</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="saveSettings(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Business / Workshop Name</label>
+          <input type="text" id="setShopName" required class="w-full px-3.5 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Monthly Revenue Target (LKR)</label>
+          <input type="number" id="setMonthlyTarget" required min="1000" class="w-full px-3.5 py-2.5 bg-bgBase border border-borderSubtle rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CUSTOM CONFIRMATION ================= -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-bgCard border border-borderSubtle rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-white">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-slate-400 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+        <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // Storage Keys
+    const STORAGE_JOBS_KEY = 'jobflow_studio_jobs_v1';
+    const STORAGE_SETTINGS_KEY = 'jobflow_studio_settings_v1';
+
+    // Default Settings
+    let settings = {
+      shopName: 'JobFlow Studio',
+      monthlyTarget: 250000
+    };
+
+    // State
+    let jobs = [];
+    let currentTab = 'dashboard';
+
+    // Format Currency in LKR
+    function formatLKR(amount) {
+      const num = Number(amount) || 0;
+      return 'Rs. ' + num.toLocaleString('en-LK', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    // Show Toast Notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
+        : type === 'error'
+        ? 'bg-rose-950/90 border-rose-500/40 text-rose-200'
+        : 'bg-indigo-950/90 border-indigo-500/40 text-indigo-200';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors}`;
+      toast.innerHTML = `<span>${type === 'success' ? '✓' : '!'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Generate Realistic Sample Data (in current month)
+    function getSampleJobs() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const d1 = `${yyyy}-${mm}-05`;
+      const d2 = `${yyyy}-${mm}-14`;
+      const d3 = `${yyyy}-${mm}-24`;
+      const d4 = `${yyyy}-${mm}-28`;
+
+      return [
+        {
+          id: 'JOB-1001',
+          customerName: 'Nimal Perera',
+          customerPhone: '0771234567',
+          category: 'Laser',
+          description: '5mm Cast Acrylic Illuminated Shop Sign & Logo',
+          totalPrice: 38000,
+          advancePaid: 20000,
+          cost: 14500,
+          dueDate: d3,
+          status: 'Working',
+          createdAt: d1
+        },
+        {
+          id: 'JOB-1002',
+          customerName: 'Dilshan Fernando',
+          customerPhone: '0719876543',
+          category: 'CNC',
+          description: 'Teak Wood 3D Carved Main Door Panel (6x3 ft)',
+          totalPrice: 65000,
+          advancePaid: 65000,
+          cost: 24000,
+          dueDate: d2,
+          status: 'Delivered',
+          createdAt: d1
+        },
+        {
+          id: 'JOB-1003',
+          customerName: 'Supun Jayawardena',
+          customerPhone: '0765544332',
+          category: '3D Printing',
+          description: 'Industrial Carbon-PETG Replacement Gears (12 pcs)',
+          totalPrice: 18500,
+          advancePaid: 8500,
+          cost: 4200,
+          dueDate: d4,
+          status: 'Pending',
+          createdAt: d2
+        },
+        {
+          id: 'JOB-1004',
+          customerName: 'Chamari Silva',
+          customerPhone: '0754433221',
+          category: 'Laser',
+          description: 'Engraved Wooden Wedding Cake Toppers & Keytags (50 pcs)',
+          totalPrice: 22000,
+          advancePaid: 15000,
+          cost: 6800,
+          dueDate: d3,
+          status: 'Completed',
+          createdAt: d2
+        }
+      ];
+    }
+
+    // Initialize App Data
+    function initData() {
+      try {
+        const savedSettings = localStorage.getItem(STORAGE_SETTINGS_KEY);
+        if (savedSettings) {
+          settings = { ...settings, ...JSON.parse(savedSettings) };
+        }
+
+        const savedJobs = localStorage.getItem(STORAGE_JOBS_KEY);
+        if (savedJobs) {
+          jobs = JSON.parse(savedJobs);
+        } else {
+          jobs = getSampleJobs();
+          persistJobs();
+        }
+      } catch (e) {
+        console.error('Failed to load storage:', e);
+        jobs = getSampleJobs();
+      }
+      applySettingsUI();
+      populateMonthOptions();
+      renderAll();
+    }
+
+    function persistJobs() {
+      localStorage.setItem(STORAGE_JOBS_KEY, JSON.stringify(jobs));
+    }
+
+    function persistSettings() {
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function applySettingsUI() {
+      document.getElementById('sidebarShopName').textContent = settings.shopName;
+      document.getElementById('mobileShopName').textContent = settings.shopName;
+      document.getElementById('targetDisplayLabel').textContent = formatLKR(settings.monthlyTarget);
+    }
+
+    // Populate Month Dropdowns dynamically from jobs + current month
+    function populateMonthOptions() {
+      const monthSet = new Set();
+      const now = new Date();
+      const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      monthSet.add(currentYM);
+
+      jobs.forEach(j => {
+        const dateStr = j.dueDate || j.createdAt;
+        if (dateStr && dateStr.length >= 7) {
+          monthSet.add(dateStr.slice(0, 7));
+        }
+      });
+
+      const sortedMonths = Array.from(monthSet).sort().reverse();
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+      const selectors = [document.getElementById('monthFilter'), document.getElementById('profitMonthFilter')];
+      selectors.forEach(sel => {
+        const prevVal = sel.value;
+        sel.innerHTML = `<option value="ALL" class="bg-bgCard">All Time (සියලුම කාලය)</option>`;
+        sortedMonths.forEach(ym => {
+          const [y, m] = ym.split('-');
+          const label = `${monthNames[parseInt(m, 10) - 1]} ${y}${ym === currentYM ? ' (This Month)' : ''}`;
+          const opt = document.createElement('option');
+          opt.value = ym;
+          opt.textContent = label;
+          opt.className = 'bg-bgCard';
+          sel.appendChild(opt);
+        });
+        if (prevVal && (prevVal === 'ALL' || sortedMonths.includes(prevVal))) {
+          sel.value = prevVal;
+        } else {
+          sel.value = currentYM;
+        }
+      });
+    }
+
+    function syncMonthFilters(val) {
+      document.getElementById('monthFilter').value = val;
+      document.getElementById('profitMonthFilter').value = val;
+      renderAll();
+    }
+
+    // Get filtered jobs for Dashboard / Monthly Report
+    function getFilteredReportJobs() {
+      const selectedMonth = document.getElementById('monthFilter').value;
+      if (selectedMonth === 'ALL') return jobs;
+      return jobs.filter(j => {
+        const refDate = j.dueDate || j.createdAt || '';
+        return refDate.startsWith(selectedMonth);
+      });
+    }
+
+    // Navigation Tab Switcher
+    function switchTab(tab) {
+      currentTab = tab;
+      ['dashboard', 'jobs', 'profit', 'backup'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+
+        // Desktop nav styling
+        const dBtn = document.getElementById(`nav-${t}`);
+        if (dBtn) {
+          if (t === tab) {
+            dBtn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-indigo-600/15 text-indigo-400 border border-indigo-500/20 transition';
+          } else {
+            dBtn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition';
+          }
+        }
+
+        // Mobile nav styling
+        const mBtn = document.getElementById(`mnav-${t}`);
+        if (mBtn) {
+          mBtn.className = `mnav-btn flex flex-col items-center justify-center py-1 ${t === tab ? 'text-indigo-400' : 'text-slate-400'}`;
+        }
+      });
+      renderAll();
+    }
+
+    // Render Everything
+    function renderAll() {
+      document.getElementById('sidebarJobCount').textContent = jobs.length;
+      renderDashboard();
+      renderJobsList();
+      renderProfitAnalysis();
+    }
+
+    // 1. Render Dashboard & Monthly Report
+    function renderDashboard() {
+      const reportJobs = getFilteredReportJobs();
+
+      let totalRevenue = 0;
+      let receivedAmount = 0;
+      let totalCost = 0;
+      let unpaidJobsCount = 0;
+
+      reportJobs.forEach(j => {
+        const price = Number(j.totalPrice) || 0;
+        const adv = Number(j.advancePaid) || 0;
+        const cost = Number(j.cost) || 0;
+        const bal = Math.max(0, price - adv);
+
+        totalRevenue += price;
+        receivedAmount += adv;
+        totalCost += cost;
+        if (bal > 0) unpaidJobsCount++;
+      });
+
+      const balanceDue = Math.max(0, totalRevenue - receivedAmount);
+      const netProfit = totalRevenue - totalCost;
+      const profitMargin = totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 100) : 0;
+      const collectionRate = totalRevenue > 0 ? Math.round((receivedAmount / totalRevenue) * 100) : 0;
+
+      // Update KPI Cards
+      document.getElementById('kpiTotalRevenue').textContent = formatLKR(totalRevenue);
+      document.getElementById('kpiJobsCount').textContent = `${reportJobs.length} Total Jobs`;
+
+      document.getElementById('kpiReceivedAmount').textContent = formatLKR(receivedAmount);
+      document.getElementById('kpiCollectionRate').textContent = `${collectionRate}% Collected`;
+
+      document.getElementById('kpiBalanceDue').textContent = formatLKR(balanceDue);
+      document.getElementById('kpiUnpaidJobsCount').textContent = `${unpaidJobsCount} Jobs with balance`;
+
+      document.getElementById('kpiNetProfit').textContent = formatLKR(netProfit);
+      document.getElementById('kpiProfitMargin').textContent = `${profitMargin}% Profit Margin`;
+
+      // Progress Bar
+      const target = Number(settings.monthlyTarget) || 250000;
+      const targetPct = Math.min(100, Math.round((totalRevenue / target) * 100));
+      document.getElementById('kpiTargetRevenue').textContent = formatLKR(totalRevenue);
+      document.getElementById('kpiTargetPercent').textContent = `${targetPct}% of Target`;
+      document.getElementById('targetProgressBar').style.width = `${targetPct}%`;
+      document.getElementById('barCollectedText').textContent = formatLKR(receivedAmount);
+      document.getElementById('barBalanceText').textContent = formatLKR(balanceDue);
+
+      // Category Breakdown (Laser / CNC / 3D Printing)
+      const categories = [
+        { name: 'Laser', label: 'Laser Cutting & Engraving', color: 'bg-indigo-500', badge: 'text-indigo-400 bg-indigo-500/15' },
+        { name: 'CNC', label: 'CNC Routing & Carving', color: 'bg-purple-500', badge: 'text-purple-400 bg-purple-500/15' },
+        { name: '3D Printing', label: '3D Printing & Prototyping', color: 'bg-cyan-500', badge: 'text-cyan-400 bg-cyan-500/15' }
+      ];
+
+      const catContainer = document.getElementById('categoryBreakdownContainer');
+      catContainer.innerHTML = categories.map(cat => {
+        const catJobs = reportJobs.filter(j => j.category === cat.name);
+        const catRev = catJobs.reduce((sum, j) => sum + (Number(j.totalPrice) || 0), 0);
+        const catProf = catJobs.reduce((sum, j) => sum + ((Number(j.totalPrice) || 0) - (Number(j.cost) || 0)), 0);
+        const sharePct = totalRevenue > 0 ? Math.round((catRev / totalRevenue) * 100) : 0;
+
+        return `
+          <div class="p-3.5 rounded-xl bg-bgBase border border-borderSubtle">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${cat.badge}">${cat.name}</span>
+                <span class="text-xs text-slate-400 hidden sm:inline">${cat.label}</span>
+                <span class="text-xs text-slate-500">(${catJobs.length} jobs)</span>
+              </div>
+              <div class="flex items-center gap-4 text-xs">
+                <span class="text-slate-300">Rev: <strong class="text-white">${formatLKR(catRev)}</strong></span>
+                <span class="text-slate-300">Profit: <strong class="text-emerald-400">${formatLKR(catProf)}</strong></span>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${cat.color} rounded-full transition-all duration-500" style="width: ${sharePct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Status Summary Strip
+      const statuses = [
+        { key: 'Pending', color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/20' },
+        { key: 'Working', color: 'text-indigo-400', bg: 'bg-indigo-500/10 border-indigo-500/20' },
+        { key: 'Completed', color: 'text-cyan-400', bg: 'bg-cyan-500/10 border-cyan-500/20' },
+        { key: 'Delivered', color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20' }
+      ];
+      document.getElementById('statusSummaryStrip').innerHTML = statuses.map(st => {
+        const count = reportJobs.filter(j => j.status === st.key).length;
+        return `
+          <div class="p-3 rounded-xl border ${st.bg} flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-300">${st.key}</span>
+            <span class="text-base font-bold ${st.color}">${count}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Due Dates & Pending Balance Alerts
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const alertJobs = [...jobs]
+        .filter(j => (Number(j.totalPrice) - Number(j.advancePaid)) > 0 || (j.status !== 'Delivered'))
+        .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
+        .slice(0, 6);
+
+      const alertsEl = document.getElementById('dueAlertsList');
+      if (alertJobs.length === 0) {
+        alertsEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">All jobs delivered & paid! 🎉</div>`;
+      } else {
+        alertsEl.innerHTML = alertJobs.map(j => {
+          const bal = Math.max(0, (Number(j.totalPrice) || 0) - (Number(j.advancePaid) || 0));
+          const isOverdue = j.dueDate && j.dueDate < todayStr && j.status !== 'Delivered';
+          return `
+            <div class="p-3 rounded-xl bg-bgBase border ${isOverdue ? 'border-rose-500/40' : 'border-borderSubtle'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white truncate">${escapeHtml(j.customerName)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${j.category}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(j.description)}</p>
+                <div class="flex items-center gap-2 mt-1 text-[10px]">
+                  <span class="${isOverdue ? 'text-rose-400 font-semibold' : 'text-slate-400'}">Due: ${j.dueDate || 'N/A'}</span>
+                  <span class="text-slate-600">•</span>
+                  <span class="text-indigo-400">${j.status}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                ${bal > 0
+                  ? `<div class="text-xs font-bold text-amber-400">${formatLKR(bal)}</div><div class="text-[10px] text-slate-500">Balance</div>`
+                  : `<div class="text-xs font-semibold text-emerald-400">Paid ✓</div>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 2. Render Jobs Management List
+    function renderJobsList() {
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const catFilter = document.getElementById('filterCategory').value;
+      const statusFilter = document.getElementById('filterStatus').value;
+      const payFilter = document.getElementById('filterPayment').value;
+
+      const filtered = jobs.filter(j => {
+        const bal = Math.max(0, (Number(j.totalPrice) || 0) - (Number(j.advancePaid) || 0));
+        const matchSearch = !search ||
+          (j.customerName && j.customerName.toLowerCase().includes(search)) ||
+          (j.customerPhone && j.customerPhone.toLowerCase().includes(search)) ||
+          (j.description && j.description.toLowerCase().includes(search)) ||
+          (j.id && j.id.toLowerCase().includes(search));
+
+        const matchCat = catFilter === 'ALL' || j.category === catFilter;
+        const matchStatus = statusFilter === 'ALL' || j.status === statusFilter;
+        const matchPay = payFilter === 'ALL' || (payFilter === 'UNPAID' && bal > 0) || (payFilter === 'PAID' && bal === 0);
+
+        return matchSearch && matchCat && matchStatus && matchPay;
+      });
+
+      const container = document.getElementById('jobsListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-10 text-center space-y-3">
+            <p class="text-slate-400 text-sm">No jobs found matching your filters.</p>
+            <button onclick="openJobModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Add First Job</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(j => {
+        const price = Number(j.totalPrice) || 0;
+        const adv = Number(j.advancePaid) || 0;
+        const cost = Number(j.cost) || 0;
+        const bal = Math.max(0, price - adv);
+        const profit = price - cost;
+
+        const catBadge = j.category === 'Laser'
+          ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+          : j.category === 'CNC'
+          ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+          : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+
+        const statusColors = {
+          'Pending': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          'Working': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+          'Completed': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+          'Delivered': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+        };
+
+        const cleanPhone = (j.customerPhone || '').replace(/[^0-9+]/g, '');
+
+        return `
+          <div class="glass-card rounded-2xl p-4 sm:p-5 hover:border-slate-700 transition">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <!-- Left Info -->
+              <div class="space-y-1.5 flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-mono text-slate-500">${escapeHtml(j.id)}</span>
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${catBadge}">${escapeHtml(j.category)}</span>
+                  <span class="text-xs text-slate-400">Due: <strong class="text-slate-200">${j.dueDate || 'N/A'}</strong></span>
+                </div>
+                <h4 class="text-base font-bold text-white truncate">${escapeHtml(j.description)}</h4>
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                  <span class="font-medium text-slate-200">👤 ${escapeHtml(j.customerName)}</span>
+                  <a href="tel:${cleanPhone}" class="text-indigo-400 hover:underline flex items-center gap-1">📞 ${escapeHtml(j.customerPhone)}</a>
+                </div>
+              </div>
+
+              <!-- Middle Financials -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-bgBase/80 p-3 rounded-xl border border-borderSubtle text-xs">
+                <div>
+                  <span class="text-slate-500 block">Total Price</span>
+                  <span class="font-bold text-white text-sm">${formatLKR(price)}</span>
+                </div>
+                <div>
+                  <span class="text-slate-500 block">Advance Paid</span>
+                  <span class="font-bold text-emerald-400 text-sm">${formatLKR(adv)}</span>
+                </div>
+                <div>
+                  <span class="text-slate-500 block">Balance Due</span>
+                  <span class="font-bold ${bal > 0 ? 'text-amber-400' : 'text-slate-400'} text-sm">${formatLKR(bal)}</span>
+                </div>
+                <div>
+                  <span class="text-slate-500 block">Net Profit</span>
+                  <span class="font-bold text-purple-400 text-sm">${formatLKR(profit)}</span>
+                </div>
+              </div>
+
+              <!-- Right Actions -->
+              <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-borderSubtle">
+                <!-- Quick Status Selector -->
+                <select onchange="quickUpdateStatus('${j.id}', this.value)" class="px-3 py-2 rounded-xl border text-xs font-semibold focus:outline-none cursor-pointer ${statusColors[j.status] || 'bg-slate-800 text-white border-slate-700'}">
+                  <option value="Pending" class="bg-bgCard text-white" ${j.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Working" class="bg-bgCard text-white" ${j.status === 'Working' ? 'selected' : ''}>Working</option>
+                  <option value="Completed" class="bg-bgCard text-white" ${j.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                  <option value="Delivered" class="bg-bgCard text-white" ${j.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                </select>
+
+                <!-- Settle Balance Button (if unpaid) -->
+                ${bal > 0 ? `
+                  <button onclick="settleBalance('${j.id}')" title="Mark Balance Paid" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition">
+                    Settle Balance
+                  </button>
+                ` : ''}
+
+                <!-- Edit & Delete -->
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openJobModal('${j.id}')" title="Edit Job" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </button>
+                  <button onclick="openConfirmModal('Delete Job?', 'මෙම Job එක මකා දැමීමට අවශ්‍යද?', () => deleteJob('${j.id}'))" title="Delete Job" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 3. Render Profit Analysis View
+    function renderProfitAnalysis() {
+      const reportJobs = getFilteredReportJobs();
+
+      let totalSales = 0;
+      let totalCost = 0;
+
+      reportJobs.forEach(j => {
+        totalSales += Number(j.totalPrice) || 0;
+        totalCost += Number(j.cost) || 0;
+      });
+
+      const totalProfit = totalSales - totalCost;
+      const avgMargin = totalSales > 0 ? Math.round((totalProfit / totalSales) * 100) : 0;
+
+      document.getElementById('profTotalSales').textContent = formatLKR(totalSales);
+      document.getElementById('profTotalCost').textContent = formatLKR(totalCost);
+      document.getElementById('profTotalProfit').textContent = formatLKR(totalProfit);
+      document.getElementById('profAvgMargin').textContent = `${avgMargin}% Margin`;
+
+      const tbody = document.getElementById('profitTableBody');
+      if (reportJobs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-500">No jobs in this period.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = reportJobs.map(j => {
+        const price = Number(j.totalPrice) || 0;
+        const cost = Number(j.cost) || 0;
+        const profit = price - cost;
+        const margin = price > 0 ? Math.round((profit / price) * 100) : 0;
+
+        return `
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-white">${escapeHtml(j.description)}</div>
+              <div class="text-xs text-slate-400">${escapeHtml(j.customerName)} • ${j.dueDate || ''}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-300">${j.category}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right font-medium text-white">${formatLKR(price)}</td>
+            <td class="py-3.5 px-4 text-right text-rose-400">${formatLKR(cost)}</td>
+            <td class="py-3.5 px-4 text-right font-bold ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatLKR(profit)}</td>
+            <td class="py-3.5 px-4 text-right">
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${margin >= 40 ? 'bg-emerald-500/15 text-emerald-400' : margin >= 20 ? 'bg-amber-500/15 text-amber-400' : 'bg-rose-500/15 text-rose-400'}">
+                ${margin}%
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Modal Open / Close & Live Calculation
+    function openJobModal(jobId = null) {
+      const modal = document.getElementById('jobModal');
+      const form = document.getElementById('jobForm');
+      form.reset();
+
+      if (jobId) {
+        const job = jobs.find(j => j.id === jobId);
+        if (!job) return;
+        document.getElementById('jobModalTitle').textContent = `Edit Job (${job.id})`;
+        document.getElementById('editJobId').value = job.id;
+        document.getElementById('inpCustomerName').value = job.customerName;
+        document.getElementById('inpCustomerPhone').value = job.customerPhone;
+        document.getElementById('inpJobDesc').value = job.description;
+        document.getElementById('inpDueDate').value = job.dueDate || '';
+        document.getElementById('inpJobStatus').value = job.status || 'Pending';
+        document.getElementById('inpTotalPrice').value = job.totalPrice;
+        document.getElementById('inpAdvancePaid').value = job.advancePaid;
+        document.getElementById('inpJobCost').value = job.cost;
+
+        const radios = document.getElementsByName('jobCategory');
+        radios.forEach(r => { r.checked = (r.value === job.category); });
+      } else {
+        document.getElementById('jobModalTitle').textContent = 'New Job Entry (අලුත් වැඩක්)';
+        document.getElementById('editJobId').value = '';
+        // Default due date to 3 days from today
+        const d = new Date();
+        d.setDate(d.getDate() + 3);
+        document.getElementById('inpDueDate').value = d.toISOString().slice(0, 10);
+      }
+
+      recalcModalPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeJobModal() {
+      const modal = document.getElementById('jobModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function recalcModalPreview() {
+      const total = Number(document.getElementById('inpTotalPrice').value) || 0;
+      const adv = Number(document.getElementById('inpAdvancePaid').value) || 0;
+      const cost = Number(document.getElementById('inpJobCost').value) || 0;
+
+      const balance = Math.max(0, total - adv);
+      const profit = total - cost;
+
+      document.getElementById('previewBalance').textContent = formatLKR(balance);
+      document.getElementById('previewProfit').textContent = formatLKR(profit);
+    }
+
+    // Save New or Edited Job
+    function saveJob(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editJobId').value;
+      const category = document.querySelector('input[name="jobCategory"]:checked')?.value || 'Laser';
+
+      const jobData = {
+        customerName: document.getElementById('inpCustomerName').value.trim(),
+        customerPhone: document.getElementById('inpCustomerPhone').value.trim(),
+        category,
+        description: document.getElementById('inpJobDesc').value.trim(),
+        dueDate: document.getElementById('inpDueDate').value,
+        status: document.getElementById('inpJobStatus').value,
+        totalPrice: Number(document.getElementById('inpTotalPrice').value) || 0,
+        advancePaid: Number(document.getElementById('inpAdvancePaid').value) || 0,
+        cost: Number(document.getElementById('inpJobCost').value) || 0,
+      };
+
+      if (editId) {
+        const idx = jobs.findIndex(j => j.id === editId);
+        if (idx !== -1) {
+          jobs[idx] = { ...jobs[idx], ...jobData };
+          showToast('Job updated successfully!');
+        }
+      } else {
+        const nextNum = 1001 + jobs.length + Math.floor(Math.random() * 50);
+        const newJob = {
+          id: `JOB-${nextNum}`,
+          ...jobData,
+          createdAt: new Date().toISOString().slice(0, 10)
+        };
+        jobs.unshift(newJob);
+        showToast('New job added successfully!');
+      }
+
+      persistJobs();
+      populateMonthOptions();
+      renderAll();
+      closeJobModal();
+    }
+
+    // Quick Actions on Job Card
+    function quickUpdateStatus(jobId, newStatus) {
+      const job = jobs.find(j => j.id === jobId);
+      if (job) {
+        job.status = newStatus;
+        persistJobs();
+        renderAll();
+        showToast(`Status changed to ${newStatus}`);
+      }
+    }
+
+    function settleBalance(jobId) {
+      const job = jobs.find(j => j.id === jobId);
+      if (job) {
+        job.advancePaid = Number(job.totalPrice) || 0;
+        persistJobs();
+        renderAll();
+        showToast('Full balance settled! (මුළු මුදල ලැබුණු ලෙස සටහන් විය)');
+      }
+    }
+
+    function deleteJob(jobId) {
+      jobs = jobs.filter(j => j.id !== jobId);
+      persistJobs();
+      populateMonthOptions();
+      renderAll();
+      showToast('Job deleted', 'error');
+    }
+
+    // Settings Modal
+    function openSettingsModal() {
+      document.getElementById('setShopName').value = settings.shopName;
+      document.getElementById('setMonthlyTarget').value = settings.monthlyTarget;
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      settings.shopName = document.getElementById('setShopName').value.trim() || 'JobFlow Studio';
+      settings.monthlyTarget = Number(document.getElementById('setMonthlyTarget').value) || 250000;
+      persistSettings();
+      applySettingsUI();
+      renderAll();
+      closeSettingsModal();
+      showToast('Settings saved!');
+    }
+
+    // Custom Confirmation Modal (No browser confirm/alert)
+    let pendingConfirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirmActionBtn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    // Backup & Export Functions
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        settings,
+        jobs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jobflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup file downloaded!');
+    }
+
+    function exportCSV() {
+      const headers = ['Job ID', 'Customer Name', 'Phone', 'Category', 'Description', 'Total Price', 'Advance Paid', 'Balance Due', 'Cost', 'Net Profit', 'Due Date', 'Status'];
+      const rows = jobs.map(j => {
+        const price = Number(j.totalPrice) || 0;
+        const adv = Number(j.advancePaid) || 0;
+        const cost = Number(j.cost) || 0;
+        const bal = Math.max(0, price - adv);
+        const profit = price - cost;
+        return [
+          j.id, j.customerName, j.customerPhone, j.category, j.description,
+          price, adv, bal, cost, profit, j.dueDate, j.status
+        ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jobs-report-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV report downloaded!');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.jobs)) {
+            jobs = parsed.jobs;
+            if (parsed.settings) {
+              settings = { ...settings, ...parsed.settings };
+              persistSettings();
+              applySettingsUI();
+            }
+            persistJobs();
+            populateMonthOptions();
+            renderAll();
+            showToast(`Restored ${jobs.length} jobs from backup!`);
+          } else {
+            showToast('Invalid backup file format.', 'error');
+          }
+        } catch (err) {
+          showToast('Error reading backup file.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleData() {
+      jobs = getSampleJobs();
+      persistJobs();
+      populateMonthOptions();
+      renderAll();
+      showToast('Sample jobs loaded!');
+    }
+
+    function clearAllData() {
+      jobs = [];
+      persistJobs();
+      populateMonthOptions();
+      renderAll();
+      showToast('All jobs cleared!', 'error');
+    }
+
+    // Security helper to prevent XSS
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Start App
+    window.addEventListener('DOMContentLoaded', initData);
+  </script>
+</body>
+</html>```
